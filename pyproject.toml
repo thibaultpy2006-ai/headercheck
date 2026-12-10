@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "headercheck"
+version = "0.1.0"
+description = "Contrôle passif des en-têtes de sécurité HTTP d'un site (HSTS, CSP, X-Frame-Options...)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["requests>=2.31"]
+keywords = ["security-headers", "hsts", "csp", "owasp", "http", "easm"]
+
+[project.scripts]
+headercheck = "headercheck.cli:main"
+
+[tool.setuptools]
+packages = ["headercheck"]
