@@ -119,5 +119,47 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
 
 
+class ParsingEdgeCaseTests(unittest.TestCase):
+    """Cas où une lecture « par sous-chaîne » de l'en-tête donnait un mauvais verdict."""
+
+    def test_hsts_max_age_zero_disables_protection(self):
+        headers = {"Strict-Transport-Security": "max-age=0; includeSubDomains"}
+        result = by_name(analyze(fr(headers=headers)), "Strict-Transport-Security")
+        self.assertEqual(severities(result), ["critical"])
+
+    def test_hsts_without_max_age_is_ignored_by_browsers(self):
+        result = by_name(analyze(fr(headers={"Strict-Transport-Security": "includeSubDomains"})), "Strict-Transport-Security")
+        self.assertEqual(severities(result), ["critical"])
+
+    def test_unsafe_inline_with_nonce_is_not_flagged(self):
+        headers = {"Content-Security-Policy": "script-src 'nonce-abc123' 'unsafe-inline'"}
+        result = by_name(analyze(fr(headers=headers)), "Content-Security-Policy")
+        self.assertEqual(severities(result), ["ok"])
+
+    def test_unsafe_inline_only_in_style_src_is_not_a_script_issue(self):
+        headers = {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'"}
+        result = by_name(analyze(fr(headers=headers)), "Content-Security-Policy")
+        self.assertEqual(severities(result), ["ok"])
+
+    def test_wildcard_script_source_is_a_warning(self):
+        headers = {"Content-Security-Policy": "default-src *"}
+        result = by_name(analyze(fr(headers=headers)), "Content-Security-Policy")
+        self.assertIn("warning", severities(result))
+        self.assertNotIn("ok", severities(result))
+
+    def test_frame_ancestors_wildcard_is_a_warning(self):
+        headers = {"Content-Security-Policy": "default-src 'self'; frame-ancestors *"}
+        result = by_name(analyze(fr(headers=headers)), "X-Frame-Options / frame-ancestors")
+        self.assertEqual(severities(result), ["warning"])
+
+    def test_referrer_policy_list_uses_last_known_value(self):
+        headers = {"Referrer-Policy": "no-referrer, unsafe-url"}
+        result = by_name(analyze(fr(headers=headers)), "Referrer-Policy")
+        self.assertEqual(severities(result), ["warning"])
+        headers = {"Referrer-Policy": "unsafe-url, strict-origin-when-cross-origin"}
+        result = by_name(analyze(fr(headers=headers)), "Referrer-Policy")
+        self.assertEqual(severities(result), ["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()
