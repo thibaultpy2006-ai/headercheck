@@ -2,19 +2,19 @@
 
 [![tests](https://github.com/thibaultpy2006-ai/headercheck/actions/workflows/tests.yml/badge.svg)](https://github.com/thibaultpy2006-ai/headercheck/actions/workflows/tests.yml)
 
-Outil en ligne de commande qui contrôle les **en-têtes de sécurité HTTP** d'un site à partir d'une simple requête GET, comme le ferait un navigateur. Aucun scan de ports, aucune tentative d'intrusion : l'analyse est passive.
+A command-line tool that checks a website's **HTTP security headers** from a single GET request, just like a browser would. No port scanning, no intrusion attempt: the analysis is passive.
 
-## Ce qui est vérifié
+## What it checks
 
-| En-tête | Ce qui est évalué |
+| Header | What is evaluated |
 |---|---|
-| Strict-Transport-Security | présence, durée (`max-age`), `includeSubDomains` |
-| Content-Security-Policy | présence, `unsafe-inline`, couverture des scripts |
-| X-Frame-Options / `frame-ancestors` | protection contre le clickjacking |
+| Strict-Transport-Security | presence, duration (`max-age`), `includeSubDomains` |
+| Content-Security-Policy | presence, `unsafe-inline`, script coverage |
+| X-Frame-Options / `frame-ancestors` | clickjacking protection |
 | X-Content-Type-Options | `nosniff` |
-| Referrer-Policy | fuite d'URL vers des sites tiers |
-| Permissions-Policy | restriction des API navigateur sensibles |
-| Server / X-Powered-By | divulgation de version logicielle |
+| Referrer-Policy | URL leakage to third-party sites |
+| Permissions-Policy | restriction of sensitive browser APIs |
+| Server / X-Powered-By | software version disclosure |
 
 ## Installation
 
@@ -24,16 +24,16 @@ cd headercheck
 python -m pip install .
 ```
 
-## Utilisation
+## Usage
 
 ```bash
 headercheck example.com
 headercheck https://example.com example.org --json
 ```
 
-Niveaux affichés : `[OK]`, `[INFO]`, `[WARN]`, `[CRIT]`.
+Output levels: `[OK]`, `[INFO]`, `[WARN]`, `[CRIT]`.
 
-Code de sortie : `0` aucun problème critique, `1` au moins un problème critique, `2` site injoignable. Utilisable en intégration continue.
+Exit code: `0` no critical issue, `1` at least one critical issue, `2` site unreachable. Usable in continuous integration.
 
 ## Tests
 
@@ -41,11 +41,11 @@ Code de sortie : `0` aucun problème critique, `1` au moins un problème critiqu
 python -m unittest discover -s tests
 ```
 
-Les tests utilisent des réponses HTTP factices et ne nécessitent aucun accès réseau.
+The tests use fake HTTP responses and need no network access.
 
-## Usage responsable
+## Responsible use
 
-N'analysez que des sites dont vous êtes responsable ou que vous avez le droit d'auditer.
+Only analyse websites you are responsible for or are authorised to audit.
 
 ## Licence
 
